@@ -1,0 +1,261 @@
+{
+  "Status": "ok",
+  "Scenes": [
+    {
+      "SceneId": 100,
+      "Title": "第1章 勇者の決断",
+      "Image": "01_.webp",
+      "NextScene": 101
+    },
+    {
+      "SceneId": 101,
+      "Image": "02_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "おお、{{UserName}}よ。世界の危機じゃ。救ってくれ。"
+        },
+        {
+          "ActionName": "DoTest"
+        },
+        {
+          "Message": "救いますか？",
+          "Choices": [
+            {
+              "Answer": "救う",
+              "NextScene": 150
+            },
+            {
+              "Answer": "救わない",
+              "NextScene": 110
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "SceneId": 110,
+      "Image": "02_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "なに？ 嫌だと申すのか？",
+          "Choices": [
+            {
+              "Answer": "はい",
+              "NextScene": 115
+            },
+            {
+              "Answer": "いいえ",
+              "NextScene": 150
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "SceneId": 115,
+      "Image": "03_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "さようか、じゃあ死ね",
+          "NextScene": 120
+        }
+      ]
+    },
+    {
+      "SceneId": 120,
+      "Title": "エンド 1",
+      "Lines": [
+        {
+          "Message": "残念！ {{UserName}}の冒険は終わってしまった。",
+          "NextScene": -1
+        }
+      ]
+    },
+    {
+      "SceneId": 150,
+      "Image": "02_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "そうか、救ってくれるか。",
+          "NextScene": 200
+        }
+      ]
+    },
+    {
+      "SceneId": 200,
+      "Title": "第2章 勇者の交渉",
+      "NextScene": 201
+    },
+    {
+      "SceneId": 201,
+      "Image": "04_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "じゃあ、餞別をやろう。ヒノキの棒と10円を持っていくがよい"
+        },
+        {
+          "Message": "交渉しますか？",
+          "Choices": [
+            {
+              "Answer": "怒る",
+              "NextScene": 220
+            },
+            {
+              "Answer": "誡める",
+              "NextScene": 240
+            },
+            {
+              "Answer": "何もしない",
+              "NextScene": 260
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "SceneId": 220,
+      "Image": "05_.webp",
+      "Lines": [
+        {
+          "Person": "{{UserName}}",
+          "Message": "おいおい、王様ケチ過ぎんだろ！ 10円とかふざけんな！"
+        },
+        {
+          "Person": "王様",
+          "Message": "あぁん？ じゃあ死ね！",
+          "NextScene": 225
+        }
+      ]
+    },
+    {
+      "SceneId": 225,
+      "Title": "エンド 2",
+      "Image": "03_.webp",
+      "Lines": [
+        {
+          "Message": "残念！ {{UserName}}の冒険は終わってしまった……。",
+          "NextScene": -1
+        }
+      ]
+    },
+    {
+      "SceneId": 240,
+      "Image": "06_.webp",
+      "Lines": [
+        {
+          "Person": "{{UserName}}",
+          "Message": "王様！ まず私によい装備をお渡しください。"
+        },
+        {
+          "Person": "{{UserName}}",
+          "Message": "さすれば、王様の気前のよさを聞きつけた勇者たちが、次々とこの城を訪れることでしょう。",
+          "NextScene": 245
+        }
+      ]
+    },
+    {
+      "SceneId": 245,
+      "Image": "07_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "おお、{{UserName}}は頭も回転するとみえる。それなら、このエクスカリバーを持っていくがよい。",
+          "RewardItems": [
+            "Excalibur"
+          ]
+        },
+        {
+          "Person": "{{UserName}}",
+          "Message": "ありがたき幸せ",
+          "NextScene": 300
+        }
+      ]
+    },
+    {
+      "SceneId": 260,
+      "Image": "02_.webp",
+      "Lines": [
+        {
+          "Person": "王様",
+          "Message": "では、さっさと行け！",
+          "NextScene": 300
+        }
+      ]
+    },
+    {
+      "SceneId": 300,
+      "Title": "第3章 勇者の戦闘",
+      "NextScene": 301
+    },
+    {
+      "SceneId": 301,
+      "Image": "08_.webp",
+      "Lines": [
+        {
+          "Message": "おおっと、城を出たとたん、追剝が襲ってきた！",
+          "Branches": [
+            {
+              "RequiredItems": [
+                "Excalibur"
+              ],
+              "NextScene": 310
+            },
+            {
+              "Default": true,
+              "NextScene": 320
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "SceneId": 310,
+      "Image": "10_.webp",
+      "Lines": [
+        {
+          "Person": "{{UserName}}",
+          "Message": "食らえぇ、炎殺エクスカリバースプラッシュゥ",
+          "NextScene": 315
+        }
+      ]
+    },
+    {
+      "SceneId": 320,
+      "Image": "09_.webp",
+      "Lines": [
+        {
+          "Person": "追剥",
+          "Message": "ひゃっはー、死ねぇぇぇぇぇぇっ",
+          "NextScene": 325
+        }
+      ]
+    },
+    {
+      "SceneId": 315,
+      "Title": "真エンド",
+      "Image": "01_.webp",
+      "Lines": [
+        {
+          "Message": "{{UserName}}の冒険は、いま始まろうとしている！",
+          "NextScene": -1
+        }
+      ]
+    },
+    {
+      "SceneId": 325,
+      "Title": "エンド 3",
+      "Image": "09_.webp",
+      "Lines": [
+        {
+          "Message": "残念！ {{UserName}}の冒険は終わってしまった……。",
+          "NextScene": -1
+        }
+      ]
+    }
+  ]
+}

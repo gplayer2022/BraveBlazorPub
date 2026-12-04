@@ -1,0 +1,289 @@
+﻿@using BraveBlazor.DTO
+@using BraveBlazor.Model
+@* ユーザ定義アクション用 *@
+@using System.Reflection;
+
+@inject GameState GameState
+
+<div class="scene" @onclick="this.OnSceneClicked">
+    <img src="images/@this.image" alt="" />
+    <h3 class="title @(string.IsNullOrEmpty(this.title) ? "none" : "")">@this.title</h3>
+    <p class="person @(string.IsNullOrEmpty(this.currentPerson) ? "none" : "")">@this.currentPerson</p>
+    <p class="line @(string.IsNullOrEmpty(this.currentMessage) ? "none" : "")"
+       @onclick="OnLineClicked"
+       @onclick:stopPropagation="true">
+        @this.currentMessage
+    </p>
+    @if (this.currentLine?.Choices is not null)
+    {
+        <section class="choices">
+            @foreach (Choice choice in this.currentLine.Choices)
+            {
+                <button type="button" class="choice"
+                        @onclick="(e => this.GoNext(choice.NextScene))"
+                        @onclick:stopPropagation="true">
+                    @choice.Answer
+                </button>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// シーン ID
+    /// </summary>
+    private int? loadedSceneId;
+    /// <summary>
+    /// タイトル
+    /// </summary>
+    private string? title;
+    /// <summary>
+    /// 画像
+    /// </summary>
+    private string? image;
+    /// <summary>
+    /// 話者とセリフたち
+    /// </summary>
+    private Line[]? lines;
+
+    // 以下、現在のセリフ関連
+    /// <summary>
+    /// 現在のセリフのインデックス
+    /// </summary>
+    private int currentLineIndex = 0;
+    /// <summary>
+    /// 現在のセリフ
+    /// </summary>
+    private Line? currentLine;
+    /// <summary>
+    /// 現在の話者
+    /// </summary>
+    private string? currentPerson;
+    /// <summary>
+    /// 現在のセリフ
+    /// </summary>
+    private string? currentMessage;
+
+    /// <summary>
+    /// シーン情報全体
+    /// </summary>
+    [Parameter]
+    public Scene Scene
+    {
+        private get; set;
+    }
+
+    /// <summary>
+    /// 親コンポーネントにシーン変更を通知するためのコールバック
+    /// </summary>
+    [Parameter]
+    public EventCallback<int?> OnGoneToNextScene
+    {
+        private get; set;
+    }
+
+    /// <summary>
+    /// 親コンポーネントが非同期処理でデータを取得しているため、
+    /// OnInitialied ではなく OnParametersSet でシーン情報を取得
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        // 同じシーンのまま親が再描画しただけなら、何もしない
+        // 親側にセーブボタンなどを実装した場合を想定
+        if (this.Scene is null || this.loadedSceneId == this.Scene.SceneId)
+        {
+            return;
+        }
+        this.loadedSceneId = this.Scene.SceneId;
+        // 初期化
+        this.InitializeParameters();
+        this.title = this.Scene.Title;
+        this.image = this.Scene.Image;
+        this.lines = this.Scene.Lines;
+        // 最初のセリフをセット
+        // _ は、戻り値を使わないことを明示するための記号
+        _ = this.ShowLineAsync(0);
+    }
+
+    /// <summary>
+    /// シーンを初期化する
+    /// </summary>
+    private void InitializeParameters()
+    {
+        this.title = string.Empty;
+        this.image = string.Empty;
+        this.currentLineIndex = 0;
+        this.currentPerson = string.Empty;
+        this.currentMessage = string.Empty;
+    }
+
+    /// <summary>
+    /// 該当のセリフを表示し、報酬アイテムとアクションを処理する
+    /// </summary>
+    /// <param name="index">セリフのインデックス</param>
+    /// <returns></returns>
+    private async Task ShowLineAsync(int index)
+    {
+        this.currentLineIndex = index;
+        // セリフたちが存在して、セリフのインデックスが範囲内の場合
+        if (this.lines is not null && index < this.lines.Length)
+        {
+            this.currentLine = this.lines[index];
+            this.currentPerson = this.ExpandUserName(this.currentLine.Person);
+            this.currentMessage = this.ExpandUserName(this.currentLine.Message);
+            // 報酬アイテムがある場合
+            if (this.currentLine?.RewardItems is not null)
+            {
+                // 報酬アイテムを追加する
+                foreach (string rewardItem in this.currentLine.RewardItems)
+                {
+                    this.GameState.AddItem(rewardItem);
+                }
+            }
+            // ユーザ定義アクションを実行する
+            if (this.currentLine?.ActionName is not null)
+            {
+                int? jumpTo = await this.CallUserActionAsync(this.currentLine.ActionName);
+                if (jumpTo is not null)
+                {
+                    // ユーザ定義アクションでシーン遷移が指定されていた場合
+                    await this.GoNext(jumpTo);
+                }
+            }
+            // 表示するものがない場合は、次のセリフに進む
+            if (string.IsNullOrEmpty(this.currentMessage) && this.currentLine.Choices is null)
+            {
+                await this.OnLineClicked();
+            }
+        }
+        // セリフたちが存在しない、またはセリフのインデックスが範囲外の場合
+        else
+        {
+            this.currentLine = null;
+        }
+    }
+
+    /// <summary>
+    /// ユーザ定義アクションを呼び出す
+    /// </summary>
+    /// <param name="actionName">ユーザ定義アクション名</param>
+    /// <returns>非同期処理用（シーン番号を返す（返さない場合もある））</returns>
+    private async Task<int?> CallUserActionAsync(string actionName)
+    {
+        Type type = this.GetType();
+        // 非公開メソッドで非スタティックなメソッドを取得する
+        MethodInfo? methodInfo = type.GetMethod(actionName, BindingFlags.NonPublic | BindingFlags.Instance);
+        // 指定名のメソッドが存在して、 [SceneAction] 属性が付与されている場合
+        if (methodInfo is not null && methodInfo.GetCustomAttribute<SceneActionAttribute>() is not null)
+        {
+            // このインスタンスのメソッドを、引数なしで呼び出す
+            // 戻り値不明のため、一旦 object 型で受け取る
+            object? result = methodInfo.Invoke(this, null);
+            // 非同期処理で戻り値が int? （シーン番号を返す）の場合
+            if (result is Task<int?> typedTask)
+            {
+                return await typedTask;
+            }
+            //  非同期処理で戻り値がない場合
+            else if (result is Task task)
+            {
+                await task;
+                return null;
+            }
+            // 同期的に int? を返すメソッドだった場合
+            return result as int?;
+        }
+        // 指定名のメソッドが存在しない、または [SceneAction] 属性が付与されていない場合
+        return null;
+    }
+
+    /// <summary>
+    /// ラインがない（タイトルだけの）シーンをクリックしたときの処理
+    /// </summary>
+    /// <returns></returns>
+    private async Task OnSceneClicked()
+    {
+        if (this.lines is null || this.lines.Length == 0)
+        {
+            await this.GoNext(this.Scene?.NextScene);
+        }
+    }
+
+    /// <summary>
+    /// セリフ欄がクリックされたときの処理
+    /// </summary>
+    /// <returns></returns>
+    private async Task OnLineClicked()
+    {
+        if (this.currentLine is not null && this.currentLine.Choices is null)
+        {
+            int? nextScene = this.ResolveBranch(this.currentLine.Branches) ?? this.currentLine.NextScene;
+            if (nextScene is not null)
+            {
+                await this.GoNext(nextScene);
+            }
+            else if (this.currentLineIndex < (this.lines?.Length ?? 0) - 1)
+            {
+                await this.ShowLineAsync(this.currentLineIndex + 1);
+            }
+
+        }
+    }
+
+    /// <summary>
+    /// 条件に合う分岐を優先し、条件に合う分岐がない場合はデフォルトの分岐を返す
+    /// </summary>
+    /// <param name="branches">分岐たち</param>
+    /// <returns>次のシーンの ID</returns>
+    private int? ResolveBranch(Branch[] branches)
+    {
+        int? nextScene = null;
+        // 分岐条件が存在する場合
+        if (branches is not null)
+        {
+            foreach (Branch branch in branches)
+            {
+                if (branch.RequiredItems is not null && this.GameState.HasAll(branch.RequiredItems))
+                {
+                    nextScene = branch.NextScene;
+                    break;
+                }
+            }
+        }
+        // 適切な分岐先が見つからなかった場合
+        if (nextScene is null)
+        {
+            nextScene = branches?.Where(branch => branch.Default).FirstOrDefault()?.NextScene;
+        }
+        return nextScene;
+    }
+
+    /// <summary>
+    /// 次のシーンに遷移するために親コンポーネントに通知する
+    /// </summary>
+    /// <param name="nextScene">次のシーンのID</param>
+    /// <returns></returns>
+    private async Task GoNext(int? nextScene)
+    {
+        if (nextScene is not null)
+        {
+            await this.OnGoneToNextScene.InvokeAsync(nextScene);
+        }
+    }
+
+    /// <summary>
+    /// ユーザ名を展開する
+    /// </summary>
+    /// <param name="text">セリフや人物名</param>
+    /// <returns>ユーザ名展開後の文字列</returns>
+    private string? ExpandUserName(string? text)
+    {
+        string? replacedText = null;
+        if (text is not null)
+        {
+            replacedText = text.Replace("{{UserName}}", this.GameState.UserName);
+        }
+        return replacedText;
+    }
+}
