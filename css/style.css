@@ -26,6 +26,15 @@ img {
     font-size: 80%;
 }
 
+/* 秘密情報のタグ変更前対応用 */
+section {
+    max-width: 800px;
+    margin: 0 auto;
+    margin-top: 36px;
+    padding-left: 6px;
+    font-size: 80%;
+}
+
 .header {
     position: sticky;
     top: 0;
