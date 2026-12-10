@@ -6,7 +6,7 @@
 @inject GameState GameState
 
 <div class="scene" @onclick="this.OnSceneClicked">
-    <img src="images/@this.image" alt="" />
+    <img class="@(string.IsNullOrEmpty(this.image) ? "none" : "")" src="images/@this.image" alt="" />
     <h3 class="title @(string.IsNullOrEmpty(this.title) ? "none" : "")">@this.title</h3>
     <p class="person @(string.IsNullOrEmpty(this.currentPerson) ? "none" : "")">@this.currentPerson</p>
     <p class="line @(string.IsNullOrEmpty(this.currentMessage) ? "none" : "")"
