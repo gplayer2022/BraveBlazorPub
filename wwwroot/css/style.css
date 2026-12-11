@@ -134,9 +134,14 @@ section {
 
     .choices {
         position: absolute;
-        top: 48%;
+        top: 50%;
         left: 50%;
-        transform: translateX(-50%);
+        transform: translate(-50%, -50%);
+        /* section 設定打ち消し用 */
+        margin: 0;
+        padding: 0;
+        max-width: none;
+        font-size: inherit;
 
         .choice {
             margin: 0 8px;
@@ -201,9 +206,9 @@ section {
 
         .choices {
             width: 100%;
-            top: 40%;
+            top: 50%;
             left: 0;
-            transform: none;
+            transform: translateY(-50%);
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
