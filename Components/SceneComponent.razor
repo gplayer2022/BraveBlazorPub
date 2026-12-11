@@ -2,7 +2,10 @@
 @using BraveBlazor.Model
 @* ユーザ定義アクション用 *@
 @using System.Reflection;
-
+@* 下記のように通常のプロパティとして宣言することも可能 *@
+@* ! は null 免除演算子（null でないものとして扱ってよいとコンパイラに伝えるためのもの） *@
+@* [Inject] *@
+@* public GameState GameState { get; set; } = default!*@
 @inject GameState GameState
 
 <div class="scene" @onclick="this.OnSceneClicked">
