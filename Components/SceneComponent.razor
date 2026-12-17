@@ -23,7 +23,7 @@
             @foreach (Choice choice in this.currentLine.Choices)
             {
                 <button type="button" class="choice"
-                        @onclick="(e => this.GoNext(choice.NextScene))"
+                        @onclick="(e => this.GoNextAsync(choice.NextScene))"
                         @onclick:stopPropagation="true">
                     @choice.Answer
                 </button>
@@ -36,7 +36,13 @@
     /// <summary>
     /// シーン ID
     /// </summary>
-    private int? loadedSceneId;
+    // private int? loadedSceneId;
+
+    // ------------------------------
+    // シーン情報
+    // シーンの遷移は、親コンポーネントが管理する
+    // ここでは一つのシーンの情報を表示するだけ
+    // ------------------------------
     /// <summary>
     /// タイトル
     /// </summary>
@@ -50,7 +56,9 @@
     /// </summary>
     private Line[]? lines;
 
-    // 以下、現在のセリフ関連
+    // ------------------------------
+    // 現在のセリフ関連
+    // ------------------------------
     /// <summary>
     /// 現在のセリフのインデックス
     /// </summary>
@@ -94,11 +102,11 @@
     {
         // 同じシーンのまま親が再描画しただけなら、何もしない
         // 親側にセーブボタンなどを実装した場合を想定
-        if (this.Scene is null || this.loadedSceneId == this.Scene.SceneId)
-        {
-            return;
-        }
-        this.loadedSceneId = this.Scene.SceneId;
+        // if (this.Scene is null || this.loadedSceneId == this.Scene.SceneId)
+        // {
+        //     return;
+        // }
+        // this.loadedSceneId = this.Scene.SceneId;
         // 初期化
         this.InitializeParameters();
         this.title = this.Scene.Title;
@@ -151,10 +159,12 @@
                 if (jumpTo is not null)
                 {
                     // ユーザ定義アクションでシーン遷移が指定されていた場合
-                    await this.GoNext(jumpTo);
+                    await this.GoNextAsync(jumpTo);
                 }
             }
             // 表示するものがない場合は、次のセリフに進む
+            // 普通はセリフも選択肢もない場合はないはずだが、
+            // ユーザ定義アクションでセリフも選択肢もない場合も考えられるため、念のためにチェックする
             if (string.IsNullOrEmpty(this.currentMessage) && this.currentLine.Choices is null)
             {
                 await this.OnLineClicked();
@@ -203,39 +213,52 @@
 
     /// <summary>
     /// ラインがない（タイトルだけの）シーンをクリックしたときの処理
+    /// 確認して次のシーンに遷移する
     /// </summary>
     /// <returns></returns>
     private async Task OnSceneClicked()
     {
+        // セリフが存在しない場合
+        // セリフがある場合には、OnLineClicked() が呼ばれるため、ここではセリフがない場合のみ処理する
         if (this.lines is null || this.lines.Length == 0)
         {
-            await this.GoNext(this.Scene?.NextScene);
+            await this.GoNextAsync(this.Scene?.NextScene);
         }
     }
 
     /// <summary>
     /// セリフ欄がクリックされたときの処理
+    /// 次のシーンに遷移するか、次のセリフを表示するかを判定して実行する
     /// </summary>
     /// <returns></returns>
     private async Task OnLineClicked()
     {
+        // セリフが存在して、選択肢がない場合
         if (this.currentLine is not null && this.currentLine.Choices is null)
         {
+            // 条件分岐が存在すれば指定の次シーンを取得し、現在のセリフの次のシーンを取得する
+            // どちらも存在しない場合は nextScene は null で、次のセリフになる
+            // ResolveBranch メソッドがややトリッキーなので注意！
             int? nextScene = this.ResolveBranch(this.currentLine.Branches) ?? this.currentLine.NextScene;
+            // 次のシーンが存在する場合
             if (nextScene is not null)
             {
-                await this.GoNext(nextScene);
+                await this.GoNextAsync(nextScene);
             }
+            // 次のセリフが存在する場合
+            // (this.lines?.Length ?? 0)
+            // セリフが null の場合は 0 を返し、セリフが存在する場合はセリフの数を返す
             else if (this.currentLineIndex < (this.lines?.Length ?? 0) - 1)
             {
+                // 次のセリフを表示する
                 await this.ShowLineAsync(this.currentLineIndex + 1);
             }
-
         }
     }
 
     /// <summary>
     /// 条件に合う分岐を優先し、条件に合う分岐がない場合はデフォルトの分岐を返す
+    /// そもそも分岐条件が存在しない場合は null を返す
     /// </summary>
     /// <param name="branches">分岐たち</param>
     /// <returns>次のシーンの ID</returns>
@@ -247,6 +270,7 @@
         {
             foreach (Branch branch in branches)
             {
+                // 要求アイテムたちが存在し、かつ、ユーザがすべての要求アイテムを持っている場合
                 if (branch.RequiredItems is not null && this.GameState.HasAll(branch.RequiredItems))
                 {
                     nextScene = branch.NextScene;
@@ -257,6 +281,8 @@
         // 適切な分岐先が見つからなかった場合
         if (nextScene is null)
         {
+            // デフォルトの分岐先を取得する
+            // branches? なので、そもそも branches が null の場合は、null を返す
             nextScene = branches?.Where(branch => branch.Default).FirstOrDefault()?.NextScene;
         }
         return nextScene;
@@ -267,7 +293,7 @@
     /// </summary>
     /// <param name="nextScene">次のシーンのID</param>
     /// <returns></returns>
-    private async Task GoNext(int? nextScene)
+    private async Task GoNextAsync(int? nextScene)
     {
         if (nextScene is not null)
         {

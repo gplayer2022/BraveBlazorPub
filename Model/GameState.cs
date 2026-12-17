@@ -1,5 +1,11 @@
 ﻿namespace BraveBlazor.Model
 {
+    /// <summary>
+    /// ユーザ名と所持アイテムを管理するクラス
+    /// 学習用に一括管理しているが、
+    /// ユーザ名はページを跨いで管理するためにここで管理して、
+    /// アイテムは単独ページ用に別クラスで管理するなどが考えられる
+    /// </summary>
     public class GameState
     {
         /// <summary>
@@ -28,9 +34,29 @@
         /// </summary>
         /// <param name="requiredItems">必須アイテム</param>
         /// <returns>必須アイテムが所有済かどうか</returns>
-        internal bool HasAll(IEnumerable<string> requiredItems)
+        //internal bool HasAll(IEnumerable<string> requiredItems)
+        internal bool HasAll(string[] requiredItems)
         {
-            return requiredItems.All(requiredItem => this.items.Contains(requiredItem));
+            bool hasAll = true;
+            foreach (string requiredItem in requiredItems)
+            {
+                bool hasItem = false;
+                foreach (string item in this.items)
+                {
+                    if (item == requiredItem)
+                    {
+                        hasItem = true;
+                        break;
+                    }
+                }
+                if (!hasItem)
+                {
+                    hasAll = false;
+                    break;
+                }
+            }
+            return hasAll;
+            //return requiredItems.All(requiredItem => this.items.Contains(requiredItem));
         }
 
         /// <summary>

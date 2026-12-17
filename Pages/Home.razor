@@ -22,7 +22,7 @@
             @if (!this.hasStarted)
             {
                 <p>
-                    <input type="text" @bind="this.userName" />
+                    <label>名前: <input type="text" @bind="this.userName" /></label>
                     <button type="button" @onclick="this.RegisterUserName">開始</button>
                 </p>
             }
@@ -68,7 +68,7 @@
     protected override async Task OnInitializedAsync()
     {
         this.rootobject = await HttpClient.GetFromJsonAsync<Rootobject>("data/scenario.json");
-        this.scene = this.rootobject?.Scenes[0];
+        this.scene = this.rootobject?.Scenes.FirstOrDefault();
     }
 
     /// <summary>
@@ -109,7 +109,7 @@
         this.hasStarted = false;
         // this.userName = null;
         // 次回のために先頭シーンを用意する
-        this.scene = this.rootobject?.Scenes[0];
+        this.scene = this.rootobject?.Scenes.FirstOrDefault();
         // 所持アイテムとユーザ名をリセットする
         this.GameState.Reset();
     }
