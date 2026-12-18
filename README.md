@@ -197,7 +197,8 @@ string rank = point < 8 ? "A" : "S";
 ```csharp
 int point = 10;
 string rank;
-if (point < 9) {
+if (point < 8) 
+{
     rank = "A";
 }
 else
