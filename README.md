@@ -74,6 +74,12 @@ jobs:
         - NextScene: int ( 条件を満たす場合の次のシーンで**必須** )
         - Default: bool ( 配列の中の一つの要素は必ずこれを true で指定する )
 
+### WebAPI で JSON データを取得できるサイトの例
+
+- [HeartRails GeoAPI](https://geoapi.heartrails.com/api)
+    - 郵便番号から、住所・緯度経度などを取得できる
+- [ipapi](https://ipapi.co/)
+    - IP アドレスから場所を特定できる
 
 
 ### JSON データからオブジェクトの雛形を作成する手順
