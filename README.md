@@ -100,6 +100,8 @@ DI(Dependency Injection) で一括管理しているが、後の拡張を考え�
 ユーザ名はページを跨いで管理するためにここで管理して、
 アイテムは単独ページ用に別クラスで管理するなどの方がよい。
 
+`+` 付は公開メンバ。
+
 - フィールド
     - `items` : HashSet<string> ( 所持アイテムの集合 )
 - プロパティ
@@ -155,6 +157,8 @@ builder.Services.AddScoped<Model.GameState>();
 
 親コンポーネントからシーンを受け取って表示する。
 
+`+` 付は公開メンバ。
+
 - フィールド
     - `title`: string?
     - `image`: string?
@@ -164,8 +168,8 @@ builder.Services.AddScoped<Model.GameState>();
     - `currentPerson`: string?
     - `currentMessage`: string?
 - プロパティ
-    - `Scene`: Scene (`[Parameter]`)
-    - `OnGoneToNextScene`: EventCallback<int?> (`[Parameter]` 親クラスに次のシーン ID を渡すためのイベントコールバック )
+    - +`Scene`: Scene (`[Parameter]`)
+    - +`OnGoneToNextScene`: EventCallback<int?> (`[Parameter]` 親クラスに次のシーン ID を渡すためのイベントコールバック )
 - メソッド
     - `OnParameterSet()`: void (ComponentBase の(virtualな)メソッドをオーバーライド。初期化の代替 )
     - `InitializeParameters()`: void ( コンポーネントとレンダリングとは無関係にフィールドをとにかく初期化 )
