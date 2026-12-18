@@ -1,6 +1,22 @@
 # 勇者の冒険
 
-yml ファイルの設定。
+## ファイル構成
+
+- Components
+    - SceneComponent.actions.cs
+    - SceneComponent.razor
+- DTO
+    - Rootobject.cs
+- Model
+    - GameState.cs
+    - SceneActionAttribute.cs
+- wwwroot
+    - data
+        - scenario.json
+    - css
+        - style.css
+
+## yml ファイルの設定
 
 ```yml
 name: Deploy Blazor WASM to GitHub Pages
